@@ -6,3 +6,12 @@ __pycache__/
 .DS_Store
 .env
 .env.*
+
+# Python virtualenv created by the harvest setup. Without this, `git add -A`
+# stages ~4,000 files of interpreter and site-packages instead of source.
+.venv/
+venv/
+
+# Working directory for scripts/harvest_playlists.sh (manifests + raw harvest,
+# including blocked attempts). Recreated by the script; never committed.
+.harvest/
