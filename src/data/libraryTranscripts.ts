@@ -5,7 +5,7 @@ export interface LibraryTranscript {
   key: string;
   id: string;
   title: string;
-  collection: "christian-house" | "prayers" | "teachings";
+  collection: "christian-house" | "prayer-selavana" | "prayers" | "teachings";
   channel: string;
   /** Real source group, e.g. christian-house. */
   collectionSlug: string;
@@ -303,6 +303,19 @@ export const LIBRARY_TRANSCRIPTS: Record<string, LibraryTranscript> = {
     duration: "",
     wordCount: 3462,
     excerpt: "Genesis chapter 3, the Bible says, \"Now the serpent was more subtle than any creature that was found in the garden.\" Please pay attention. It said, \"He said to the woman, \"Yeah, had God said, Ye shall not eat of",
+  },
+  "prayer-selavana__-fZtpFhf1wY": {
+    key: "prayer-selavana__-fZtpFhf1wY",
+    id: "-fZtpFhf1wY",
+    title: "GOD OF DIVINE INTERVENTION, INTERCEDE FOR ME | APOSTLE JOSHUA SELMAN",
+    collection: "prayer-selavana",
+    channel: "Grace Enclave",
+    collectionSlug: "prayer-selavana",
+    author: "Grace Enclave",
+    playlistId: "PL-7eNLWzLZIA4BBzyK5MEHFELv1n3IaaM",
+    duration: "25:19",
+    wordCount: 3885,
+    excerpt: "Father God, in the name of Jesus Christ, I come before you today as someone who has exhausted every human resource, who has tried every natural solution, who has knocked on every earthly door, and now I'm standing at heaven's",
   },
   "prayers__ISqjv5OIOMM": {
     key: "prayers__ISqjv5OIOMM",
@@ -11241,5 +11254,6 @@ export const LIBRARY_TRANSCRIPTS: Record<string, LibraryTranscript> = {
 
 export const LIBRARY_TRANSCRIPT_COUNT = Object.keys(LIBRARY_TRANSCRIPTS).length;
 export const CHRISTIAN_HOUSE_TRANSCRIPT_COUNT = Object.values(LIBRARY_TRANSCRIPTS).filter((t) => t.collection === "christian-house").length;
+export const PRAYER_SELAVANA_TRANSCRIPT_COUNT = Object.values(LIBRARY_TRANSCRIPTS).filter((t) => t.collection === "prayer-selavana").length;
 export const PRAYERS_TRANSCRIPT_COUNT = Object.values(LIBRARY_TRANSCRIPTS).filter((t) => t.collection === "prayers").length;
 export const TEACHINGS_TRANSCRIPT_COUNT = Object.values(LIBRARY_TRANSCRIPTS).filter((t) => t.collection === "teachings").length;
