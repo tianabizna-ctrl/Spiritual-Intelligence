@@ -138,11 +138,38 @@ Add a playlist there and everything downstream picks it up: the importer, the
 Collections cards (via the generated `src/data/playlistCatalog.ts`) and the
 harvest loop.
 
+#### Setup, from a fresh shell
+
+The commands below are relative paths, so they only work from the repository
+root. Running them from `~` fails with `No such file or directory`, which names
+the missing file but not the cause.
+
 ```bash
-./scripts/harvest_playlists.sh --dry-run     # show the plan, no network calls
-./scripts/harvest_playlists.sh               # harvest every playlist not marked done
+cd /path/to/Spiritual-Intelligence        # must contain scripts/ and data/
+git pull                                   # get the harvest tooling
+
+./scripts/check_harvest_env.sh             # checks directory, python, deps, network
+```
+
+`check_harvest_env.sh` prints one line per requirement and the exact command that
+fixes each failure. On macOS a plain `pip install` is refused because the system
+Python is externally managed (PEP 668), so use a virtualenv:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r scripts/requirements-harvest.txt
+```
+
+Then run the harvest — the `.venv` must stay activated, or `yt-dlp` will not be
+on `PATH`:
+
+```bash
+./scripts/harvest_playlists.sh --dry-run    # show the plan, no network calls
+./scripts/harvest_playlists.sh              # harvest every playlist not marked done
 ./scripts/harvest_playlists.sh --only mindset
 ```
+
 
 The loop exists because these playlists overlap heavily — the same teaching
 appears in several of them. It imports one playlist at a time and rebuilds the
