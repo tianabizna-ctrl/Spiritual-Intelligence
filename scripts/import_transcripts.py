@@ -29,14 +29,43 @@ import sys
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_TRANSCRIPTS = os.path.join(ROOT_DIR, "data", "transcripts")
 
-KNOWN = {
-    "christian-house": {
-        "kind": "teachings",
-        "channel": "Christian House",
-        "author": "Apostle Joshua Selman",
-        "playlistId": "PL92WcLuzyEGORejB8thjnIOCfxedSicKR",
-    },
-}
+REGISTRY = os.path.join(ROOT_DIR, "data", "catalog", "playlists.json")
+
+
+def load_registry() -> dict[str, dict]:
+    """collection slug -> playlist spec, from data/catalog/playlists.json.
+
+    The registry replaced a hardcoded map that named exactly one collection.
+    Reading it means a new playlist is a data change, not a code change, and the
+    display title (which the app shows on a Collections card) travels with it.
+    """
+    if not os.path.isfile(REGISTRY):
+        return {}
+    with open(REGISTRY, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    rows = doc.get("playlists") or doc if isinstance(doc, list) else doc.get("playlists")
+    out = {}
+    for row in rows or []:
+        slug = row.get("slug")
+        if slug:
+            out[slug] = row
+    return out
+
+
+def spec_for(collection: str, registry: dict[str, dict]) -> dict:
+    """Resolve a collection spec, falling back to derived values."""
+    row = registry.get(collection) or {}
+    pretty = collection.replace("-", " ").title()
+    return {
+        "kind": row.get("kind") or "teachings",
+        # author null means "use each video's real channel" -- required for the
+        # mixed playlists, where attributing a T.D. Jakes sermon to Selman would
+        # be false. Left empty here so normalise() falls through to the record.
+        "author": row.get("author"),
+        "channel": row.get("channel") or row.get("title") or "",
+        "title": row.get("title") or pretty,
+        "playlistId": row.get("playlistId"),
+    }
 
 MIN_CHARS = 300
 PARA_CHARS = 420
@@ -144,9 +173,17 @@ def normalise(
         # app-side kind; the source group lives in collectionSlug
         "collection": raw.get("collection") or spec["kind"],
         "collectionSlug": slug,
-        "channel": raw.get("channel") or spec["channel"],
-        "author": (raw.get("author") or spec["author"] or "").strip(),
-        "playlistId": raw.get("playlistId") or spec["playlistId"],
+        "channel": raw.get("channel") or "",
+        # Order matters: the record's own channel beats a collection default,
+        # because several of these playlists mix preachers. A spec author is only
+        # a fallback for collections where one speaker is actually guaranteed.
+        "author": (
+            raw.get("author")
+            or raw.get("channel")
+            or spec.get("author")
+            or ""
+        ).strip(),
+        "playlistId": raw.get("playlistId") or spec.get("playlistId"),
         "duration": parse_duration(raw.get("duration"))
         or (durations or {}).get(vid, ""),
         "order": raw.get("order", 0),
@@ -171,12 +208,14 @@ def main() -> int:
     ap.add_argument("--manifest", help="playlist.py manifest, joined in for video durations")
     args = ap.parse_args()
 
-    spec = KNOWN.get(args.collection, {
-        "kind": "teachings",
-        "channel": args.collection.replace("-", " ").title(),
-        "author": args.collection.replace("-", " ").title(),
-        "playlistId": None,
-    })
+    registry = load_registry()
+    if args.collection not in registry:
+        print(
+            f"warning: {args.collection} is not in data/catalog/playlists.json; "
+            f"using derived title/author. Add it there so the app can name it.",
+            file=sys.stderr,
+        )
+    spec = spec_for(args.collection, registry)
 
     if not os.path.isdir(args.src):
         print(f"error: no such directory: {args.src}", file=sys.stderr)

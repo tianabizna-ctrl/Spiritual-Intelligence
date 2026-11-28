@@ -1,0 +1,123 @@
+{
+  "_comment": [
+    "Playlist registry for the Skalawasi Manavatr curated sets.",
+    "",
+    "scripts/import_transcripts.py reads this to decide what a collection is, and",
+    "scripts/harvest_playlists.sh walks it to harvest every playlist in one run.",
+    "",
+    "Fields:",
+    "  slug          collection directory under data/transcripts/, and the value",
+    "                the app groups by. Stable: renaming it splits a collection.",
+    "  title         display name on the Collections card. This is the PLAYLIST",
+    "                name, not a channel -- several of these mix many channels.",
+    "  kind          app-side kind (prayers / teachings).",
+    "  author        who is speaking. null means 'use each video's real channel',",
+    "                which is required for the mixed playlists: labelling a T.D.",
+    "                Jakes sermon as Apostle Joshua Selman would be false.",
+    "  videoCount    as YouTube reports it (includes hidden videos).",
+    "  hiddenCount   videos YouTube marks unavailable; they can never be",
+    "                transcribed. Recorded so the UI can explain a shortfall."
+  ],
+  "playlists": [
+    {
+      "slug": "christian-house",
+      "title": "Apostle Joshua Selman Message",
+      "kind": "teachings",
+      "author": "Apostle Joshua Selman",
+      "playlistId": "PL92WcLuzyEGORejB8thjnIOCfxedSicKR",
+      "videoCount": 22,
+      "hiddenCount": 0,
+      "done": true
+    },
+    {
+      "slug": "mindset",
+      "title": "MINDSET, MIND TRANSFORMATION",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZIBR0dlqMJ6prvC1EMXLlM8W",
+      "videoCount": 37,
+      "hiddenCount": 2
+    },
+    {
+      "slug": "prayer-selavana",
+      "title": "PRAYER",
+      "kind": "prayers",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZIA4BBzyK5MEHFELv1n3IaaM",
+      "videoCount": 9,
+      "hiddenCount": 6
+    },
+    {
+      "slug": "recomfort",
+      "title": "Recomfort",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZIBEybIUz4Lp1H4RQBLgqre7",
+      "videoCount": 28,
+      "hiddenCount": 2
+    },
+    {
+      "slug": "brokenness",
+      "title": "JOSHUA SELMAN-BROKENNESS",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZID1fSV2481nH9W1T1aaffCX",
+      "videoCount": 11,
+      "hiddenCount": 0
+    },
+    {
+      "slug": "spiritual-hunger",
+      "title": "Spiritual hunger",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZICHmE4BgsKTviwuqhMjHNew",
+      "videoCount": 48,
+      "hiddenCount": 0
+    },
+    {
+      "slug": "focus-on-god",
+      "title": "Apostle Joshua Seelman-Focus on God",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZID79aoIfP3FIi2hzKnADOJl",
+      "videoCount": 30,
+      "hiddenCount": 0
+    },
+    {
+      "slug": "spiritual-realm",
+      "title": "Spiritual Realm",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZIA-vRE7B2r6MuF0JboBuRBz",
+      "videoCount": 69,
+      "hiddenCount": 2
+    },
+    {
+      "slug": "trusting-god",
+      "title": "Trusting God",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZIDVCuyVtR8WI0Ad3-f1W6PQ",
+      "videoCount": 67,
+      "hiddenCount": 6
+    },
+    {
+      "slug": "selman-december",
+      "title": "Apostle Joshua Selman-December",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZICv3ouPlc6P-7X-9xL5PRDe",
+      "videoCount": 74,
+      "hiddenCount": 0
+    },
+    {
+      "slug": "holy-spirit",
+      "title": "The Holy Spirit",
+      "kind": "teachings",
+      "author": null,
+      "playlistId": "PL-7eNLWzLZIDxUPmQM0leBu12uNXQSN5L",
+      "videoCount": 9,
+      "hiddenCount": 0
+    }
+  ]
+}

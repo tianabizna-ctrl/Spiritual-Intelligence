@@ -3,6 +3,7 @@ import { ChevronRight, Play } from 'lucide-react';
 import { UILang } from '../data/spiritualData';
 import { LIBRARY_PLAYLISTS, MUNROE_LIBRARY } from '../data/libraryCatalog';
 import { LIBRARY_TRANSCRIPTS, LibraryTranscript } from '../data/libraryTranscripts';
+import { PLAYLIST_BY_ID, PLAYLIST_BY_SLUG } from '../data/playlistCatalog';
 
 /**
  * Collections — one cover-art card per source playlist / teaching library.
@@ -18,6 +19,8 @@ interface CollectionCard {
   cover: string | null;
   transcriptCount: number;
   catalogCount: number | null;
+  /** Distinct speakers in this group. More than one means it mixes preachers. */
+  speakers: number;
 }
 
 const TEXT: Record<
@@ -95,6 +98,7 @@ export const CollectionsView: React.FC<{ uiLang: UILang; darkMode: boolean }> = 
         cover: coverFor(rows),
         transcriptCount: rows.length,
         catalogCount: playlist.expectedVideoCount,
+        speakers: new Set(rows.map((tr) => tr.author).filter(Boolean)).size,
       });
     });
 
@@ -107,20 +111,32 @@ export const CollectionsView: React.FC<{ uiLang: UILang; darkMode: boolean }> = 
       cover: coverFor(munroe),
       transcriptCount: munroe.length,
       catalogCount: MUNROE_LIBRARY.manifestCount,
+      speakers: 1,
     });
 
-    // Any further collection (e.g. christian-house) gets its own card.
-    Array.from(new Set(all.map((tr) => tr.collection)))
-      .filter((key) => key !== 'prayers' && key !== 'teachings')
-      .forEach((key) => {
-        const rows = all.filter((tr) => tr.collection === key);
+    // Any further collection gets its own card, grouped by collectionSlug so a
+    // playlist keeps its identity even when it draws from many channels.
+    Array.from(new Set(all.map((tr) => tr.collectionSlug)))
+      .filter((slug) => slug !== 'prayers' && slug !== 'teachings')
+      .forEach((slug) => {
+        const rows = all.filter((tr) => tr.collectionSlug === slug);
+        const speakers = new Set(rows.map((tr) => tr.author).filter(Boolean));
+        // Name the card after the playlist, not a channel: these playlists are
+        // curated mixes, so a channel title would misname the collection.
+        const meta = PLAYLIST_BY_SLUG[slug] || PLAYLIST_BY_ID[rows[0]?.playlistId ?? ''];
         out.push({
-          id: key,
-          title: rows[0]?.channel || key,
-          blurb: rows[0]?.title || '',
+          id: slug,
+          title: meta?.title || rows[0]?.author || slug.replace(/-/g, ' '),
+          blurb:
+            speakers.size > 1
+              ? `${speakers.size} speakers`
+              : rows[0]?.author || rows[0]?.channel || '',
           cover: coverFor(rows),
           transcriptCount: rows.length,
-          catalogCount: null,
+          // Real playlist size, with hidden videos excluded from what we could
+          // ever transcribe -- otherwise the shortfall looks like a bug.
+          catalogCount: meta ? Math.max(0, meta.videoCount - meta.hiddenCount) : null,
+          speakers: speakers.size,
         });
       });
 
@@ -132,7 +148,7 @@ export const CollectionsView: React.FC<{ uiLang: UILang; darkMode: boolean }> = 
     return all.filter((tr) => {
       if (tr.playlistId === active) return true;
       if (active === 'munroe') return tr.collection === 'teachings';
-      return tr.collection === active;
+      return tr.collection === active || tr.collectionSlug === active;
     });
   }, [active, all]);
 
