@@ -147,28 +147,30 @@ the missing file but not the cause.
 ```bash
 cd /path/to/Spiritual-Intelligence        # must contain scripts/ and data/
 git pull                                   # get the harvest tooling
-
-./scripts/check_harvest_env.sh             # checks directory, python, deps, network
+./scripts/setup_harvest.sh                 # creates .venv and installs yt-dlp
 ```
 
-`check_harvest_env.sh` prints one line per requirement and the exact command that
-fixes each failure. On macOS a plain `pip install` is refused because the system
-Python is externally managed (PEP 668), so use a virtualenv:
+Then activate the venv and run:
 
 ```bash
-python3 -m venv .venv
 source .venv/bin/activate
-pip install -r scripts/requirements-harvest.txt
-```
-
-Then run the harvest — the `.venv` must stay activated, or `yt-dlp` will not be
-on `PATH`:
-
-```bash
+./scripts/check_harvest_env.sh              # directory, python, deps, network
 ./scripts/harvest_playlists.sh --dry-run    # show the plan, no network calls
 ./scripts/harvest_playlists.sh              # harvest every playlist not marked done
 ./scripts/harvest_playlists.sh --only mindset
 ```
+
+`setup_harvest.sh` exists because the manual sequence is four commands with a
+`source` in the middle, and forgetting the `source` leaves `yt-dlp` off `PATH` —
+which then looks like "the harvest is broken" rather than "the venv is not
+active". It is safe to re-run.
+
+`check_harvest_env.sh` prints one line per requirement and the exact command that
+fixes each failure. On macOS a plain `pip install` is refused because the system
+Python is externally managed (PEP 668), which is why the venv is not optional.
+
+Both `.venv/` and `.harvest/` are gitignored. Without that, `git add -A` stages
+several thousand interpreter files instead of source.
 
 
 The loop exists because these playlists overlap heavily — the same teaching
