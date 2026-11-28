@@ -13,13 +13,6 @@ import {
 } from 'lucide-react';
 import type { UILang } from '../data/spiritualData';
 
-// Derived from the index, not from catalog constants: a collection harvested
-// after the catalog was written must still be counted.
-const ALL_TRANSCRIPTS = Object.values(LIBRARY_TRANSCRIPTS);
-const HARVESTED_TOTAL = ALL_TRANSCRIPTS.length;
-const CHURCH_HOUSE_COUNT = ALL_TRANSCRIPTS.filter(
-  (x) => x.collectionSlug !== 'prayers' && x.collectionSlug !== 'teachings'
-).length;
 import { LIBRARY_TOTAL_VIDEOS, MUNROE_LIBRARY } from '../data/libraryCatalog';
 import { LIBRARY_TRANSCRIPTS } from '../data/libraryTranscripts';
 import {
@@ -29,6 +22,36 @@ import {
   type TextScale,
   type ThemeMode,
 } from '../hooks/useSettings';
+
+/**
+ * Counts derived from the index, never from catalog constants: a collection
+ * harvested after the catalog was written must still be counted.
+ *
+ * "Harvested collections" is everything that is not one of the two original
+ * drives. It used to be labelled "Christian House", which became wrong the
+ * moment a PRAYER transcript landed in it -- the label now comes from the
+ * playlist catalog so it cannot drift from the contents.
+ */
+const ALL_TRANSCRIPTS = Object.values(LIBRARY_TRANSCRIPTS);
+const HARVESTED_TOTAL = ALL_TRANSCRIPTS.length;
+
+/** Slugs of the two original Drive-backed libraries, which are counted separately. */
+const BASE_SLUGS = new Set(['prayers', 'teachings']);
+
+const OTHER_COLLECTIONS = ALL_TRANSCRIPTS.filter(
+  (x) => !BASE_SLUGS.has(x.collectionSlug)
+);
+const OTHER_COUNT = OTHER_COLLECTIONS.length;
+
+/** How many distinct harvested collections are represented. */
+const OTHER_COLLECTION_COUNT = new Set(
+  OTHER_COLLECTIONS.map((x) => x.collectionSlug)
+).size;
+
+/** Human-readable list for the tooltip, e.g. "christian-house, prayer-selavana". */
+const OTHER_SLUG_LIST = Array.from(
+  new Set(OTHER_COLLECTIONS.map((x) => x.collectionSlug))
+).sort().join(', ');
 
 interface SettingsPanelProps {
   open: boolean;
@@ -69,7 +92,8 @@ const COPY: Record<
     library: string;
     prayers: string;
     teachings: string;
-    selman: string;
+    /** Label for the bucket of newly harvested collections; pluralised by count. */
+    harvested: (n: number) => string;
     total: string;
     data: string;
     bookmarks: string;
@@ -104,7 +128,7 @@ const COPY: Record<
     library: 'Library',
     prayers: 'Prayer transcripts',
     teachings: 'Myles Munroe teachings',
-    selman: 'Christian House',
+    harvested: (n) => (n === 1 ? 'Harvested set' : `Harvested (${n} sets)`),
     total: 'Total transcripts',
     data: 'Your data',
     bookmarks: 'Saved bookmarks',
@@ -137,7 +161,7 @@ const COPY: Record<
     rememberScrollHint: 'Revenir là où vous étiez.',
     library: 'Bibliothèque',
     prayers: 'Transcriptions de prières',
-    selman: 'Christian House',
+    harvested: (n) => (n === 1 ? 'Collection importée' : `Importées (${n} collections)`),
     teachings: 'Enseignements Myles Munroe',
     total: 'Total des transcriptions',
     data: 'Vos données',
@@ -171,7 +195,7 @@ const COPY: Record<
     rememberScrollHint: 'Hiverina amin’ny toerana nisy anao.',
     library: 'Tranomboky',
     prayers: 'Fandikana vavaka',
-    selman: 'Christian House',
+    harvested: (n) => (n === 1 ? 'Collection azo' : `Azo (${n} collections)`),
     teachings: 'Fampianarana Myles Munroe',
     total: 'Fandikana rehetra',
     data: 'Ny angonao',
@@ -449,11 +473,15 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </div>
                 <div className={`text-[10px] leading-tight ${muted}`}>{t.teachings}</div>
               </div>
-              <div>
+              {/* Labelled from the data, not a hardcoded playlist name: this
+                  bucket gains collections as they are harvested. */}
+              <div title={OTHER_SLUG_LIST}>
                 <div className="font-mono font-bold text-base text-[#B48327]">
-                  {CHURCH_HOUSE_COUNT}
+                  {OTHER_COUNT}
                 </div>
-                <div className={`text-[10px] leading-tight ${muted}`}>{t.selman}</div>
+                <div className={`text-[10px] leading-tight ${muted}`}>
+                  {t.harvested(OTHER_COLLECTION_COUNT)}
+                </div>
               </div>
               <div>
                 <div className="font-mono font-bold text-base text-[#B48327]">
