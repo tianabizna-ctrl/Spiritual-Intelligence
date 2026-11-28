@@ -130,6 +130,35 @@ Harvesting needs a machine where YouTube is reachable. CI cannot reach it (bot
 wall on the runner IP) and the agent sandbox has no YouTube egress at all, so the
 harvest runs on a workstation and the JSON is brought in.
 
+### Harvesting a set of playlists
+
+The curated playlists live in `data/catalog/playlists.json` — one entry per
+playlist with its slug, display title, real video count and hidden-video count.
+Add a playlist there and everything downstream picks it up: the importer, the
+Collections cards (via the generated `src/data/playlistCatalog.ts`) and the
+harvest loop.
+
+```bash
+./scripts/harvest_playlists.sh --dry-run     # show the plan, no network calls
+./scripts/harvest_playlists.sh               # harvest every playlist not marked done
+./scripts/harvest_playlists.sh --only mindset
+```
+
+The loop exists because these playlists overlap heavily — the same teaching
+appears in several of them. It imports one playlist at a time and rebuilds the
+index between each, so **the first playlist to claim a video id keeps it** and
+later ones record a skip instead of a duplicate.
+
+Two things it will not do:
+
+* **Use a playlist name as a speaker.** Several of these are curated mixes
+  containing T.D. Jakes, Steven Furtick, Tony Evans and others. `author` is left
+  `null` for those, so each record keeps its real channel. Only a collection where
+  one speaker is guaranteed gets a fixed author.
+* **Count hidden videos as a shortfall.** YouTube lists videos it will not serve;
+  those are recorded as `hiddenCount` and subtracted from the expected total, so a
+  collection that is actually complete does not look broken.
+
 There are two harvesters. Both write the same record shape, so everything
 downstream is identical.
 
